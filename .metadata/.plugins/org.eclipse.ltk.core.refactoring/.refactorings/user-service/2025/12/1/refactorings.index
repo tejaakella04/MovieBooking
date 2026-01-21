@@ -1,0 +1,14 @@
+1766982473436	Rename package 'com.tcs'
+1766982508195	Rename package 'com.tcs.entity'
+1766982541031	Rename package 'com.tcs.repository'
+1766982585797	Rename package 'com.tcs.dto'
+1766982798489	Rename package 'com.tcs.security'
+1766983236480	Rename package 'com.tcs.service'
+1766983479127	Rename package 'com.tcs.controller'
+1766985706072	Move compilation unit
+1766987368788	Move compilation unit
+1766989895765	Move compilation unit
+1766989957292	Rename package 'com.tcs.user.entity'
+1766990027031	Delete element
+1766990410778	Delete element
+1767094076734	Delete element

@@ -1,0 +1,27 @@
+package com.tcs.user.controller;
+
+import com.tcs.user.dto.LoginRequest;
+import com.tcs.user.dto.RegisterRequest;
+import com.tcs.user.dto.AuthResponse;
+import com.tcs.user.service.UserAuthService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+    private final UserAuthService authService;
+
+    public AuthController(UserAuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public AuthResponse register(@RequestBody RegisterRequest request) {
+        return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
+}

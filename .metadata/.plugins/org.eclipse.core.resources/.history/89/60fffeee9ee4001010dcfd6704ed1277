@@ -1,0 +1,53 @@
+package com.tcs.user.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.tcs.user.model.User;
+import com.tcs.user.repository.UserRepository;
+import com.tcs.user.security.JwtUtil;
+import com.tcs.user.exception.UserNotFoundException;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Override
+    public User register(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        return userRepository.save(user);
+    }
+
+    @Override
+    public Map<String, Object> login(String username, String password) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + username));
+
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new UserNotFoundException("Invalid credentials");
+        }
+
+        // include role or other claims in the token
+        String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("token", token);
+        response.put("username", user.getUsername());
+        response.put("role", user.getRole());
+        response.put("expiresIn", 3600); // seconds, example
+
+        return response;
+    }
+}

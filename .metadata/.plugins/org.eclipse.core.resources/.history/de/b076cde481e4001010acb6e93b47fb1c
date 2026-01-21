@@ -1,0 +1,65 @@
+package com.tcs.user.service;
+
+import com.tcs.user.dto.LoginRequest;
+import com.tcs.user.dto.RegisterRequest;
+import com.tcs.user.exception.BadRequestException;
+import com.tcs.user.exception.NotFoundException;
+import com.tcs.user.model.User;
+import com.tcs.user.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UserService {
+    private final UserRepository repo;
+    private final PasswordEncoder encoder;
+
+    public UserService(UserRepository repo, PasswordEncoder encoder) {
+        this.repo = repo;
+        this.encoder = encoder;
+    }
+
+    @Transactional
+    public User register(RegisterRequest req) {
+        if (repo.existsByEmail(req.getEmail())) {
+            throw new BadRequestException("Email already registered");
+        }
+        User u = new User();
+        u.setEmail(req.getEmail());
+        u.setName(req.getName());
+        u.setRole("USER");
+        u.setPasswordHash(encoder.encode(req.getPassword()));
+        return repo.save(u);
+    }
+
+    public User login(LoginRequest req) {
+        User u = repo.findByEmail(req.getEmail())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        if (!encoder.matches(req.getPassword(), u.getPasswordHash())) {
+            throw new BadRequestException("Invalid credentials");
+        }
+        return u;
+    }
+
+    public User upsertGoogleUser(String email, String name, String avatarUrl) {
+        return repo.findByEmail(email)
+                .map(u -> {
+                    u.setName(name);
+                    u.setAvatarUrl(avatarUrl);
+                    return repo.save(u);
+                })
+                .orElseGet(() -> {
+                    User u = new User();
+                    u.setEmail(email);
+                    u.setName(name);
+                    u.setAvatarUrl(avatarUrl);
+                    u.setRole("USER");
+                    return repo.save(u);
+                });
+    }
+
+    public User getById(Long id) {
+        return repo.findById(id).orElseThrow(() -> new NotFoundException("User not found: " + id));
+    }
+}

@@ -1,0 +1,12 @@
+package com.tcs.user.service;
+
+import com.tcs.user.dto.LoginRequest;
+import com.tcs.user.dto.RegisterRequest;
+import com.tcs.user.entity.User;
+import com.tcs.user.dto.AuthResponse;
+
+public interface UserAuthService {
+    AuthResponse register(RegisterRequest request);
+    AuthResponse login(LoginRequest request);
+    public User findByUsername(String username);
+}

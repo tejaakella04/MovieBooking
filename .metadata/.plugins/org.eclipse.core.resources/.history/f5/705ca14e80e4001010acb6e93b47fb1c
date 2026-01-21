@@ -1,0 +1,43 @@
+package com.tcs.user.service;
+
+import com.tcs.user.exception.BadRequestException;
+import com.tcs.user.exception.NotFoundException;
+import com.tcs.user.model.User;
+import com.tcs.user.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UserService {
+    private final UserRepository repo;
+
+    public UserService(UserRepository repo) { this.repo = repo; }
+
+    @Transactional
+    public User upsertGoogleUser(String email, String name, String avatarUrl, String role) {
+        if (email == null || email.isBlank()) throw new BadRequestException("Email is required");
+        return repo.findByEmail(email)
+            .map(u -> {
+                u.setName(name);
+                u.setAvatarUrl(avatarUrl);
+                u.setRole(role == null ? "USER" : role);
+                return repo.save(u);
+            })
+            .orElseGet(() -> {
+                User u = new User();
+                u.setEmail(email);
+                u.setName(name);
+                u.setAvatarUrl(avatarUrl);
+                u.setRole(role == null ? "USER" : role);
+                return repo.save(u);
+            });
+    }
+
+    public User getById(Long id) {
+        return repo.findById(id).orElseThrow(() -> new NotFoundException("User not found: " + id));
+    }
+
+    public User getByEmail(String email) {
+        return repo.findByEmail(email).orElseThrow(() -> new NotFoundException("User not found: " + email));
+    }
+}
